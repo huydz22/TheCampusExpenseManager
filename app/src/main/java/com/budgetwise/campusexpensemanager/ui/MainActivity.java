@@ -5,7 +5,6 @@ import android.util.Log;
 import android.view.Gravity;
 import android.widget.TextView;
 import androidx.core.view.GravityCompat;
-import com.budgetwise.campusexpensemanager.notifications.RecurringExpenseService;
 import com.budgetwise.campusexpensemanager.notifications.DailyNotificationService;
 
 import androidx.appcompat.widget.Toolbar;
@@ -13,9 +12,17 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.budgetwise.campusexpensemanager.R;
 import com.google.android.material.navigation.NavigationView;
 
+/**
+ * MainActivity - Activity chính của ứng dụng
+ * Chức năng: 
+ * - Khởi động notification service
+ * - Chuyển hướng đến OverviewActivity (màn hình chính)
+ */
 public class MainActivity extends BaseActivity {
 
+    // Drawer layout cho navigation menu
     private DrawerLayout drawerLayout;
+    // Navigation view bên phải
     private NavigationView rightDrawer;
 
     @Override
@@ -25,23 +32,15 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void setupActivity() {
-        // Start daily notification service
+        // Khởi động daily notification service để gửi thông báo hàng ngày
         DailyNotificationService dailyNotificationService = new DailyNotificationService(this);
         dailyNotificationService.scheduleDailyNotifications();
         
-        // Redirect to OverviewActivity as the main screen
+        // Chuyển hướng đến OverviewActivity làm màn hình chính
+        // FLAG_ACTIVITY_CLEAR_TOP để xóa stack activity trước đó
         Intent overviewIntent = new Intent(this, OverviewActivity.class);
         overviewIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(overviewIntent);
         finish();
-    }
-
-    private void startRecurringExpenseService() {
-        Intent serviceIntent = new Intent(this, RecurringExpenseService.class);
-        String accountId = sessionManager.getAccountId();
-        if (accountId != null) {
-            serviceIntent.putExtra("account_id", accountId);
-        }
-        startService(serviceIntent);
     }
 }

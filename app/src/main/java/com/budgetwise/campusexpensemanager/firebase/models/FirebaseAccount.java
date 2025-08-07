@@ -2,24 +2,49 @@ package com.budgetwise.campusexpensemanager.firebase.models;
 
 import java.util.Date;
 
+/**
+ * FirebaseAccount - Model class cho dữ liệu tài khoản từ Firebase Database
+ * Chức năng chính:
+ * - Lưu trữ thông tin tài khoản người dùng trong Firebase
+ * - Xử lý chuyển đổi dữ liệu ngày tạo từ Firebase format
+ * - Tương thích với Firebase Realtime Database
+ */
 public class FirebaseAccount {
+    // ID duy nhất của tài khoản (Firebase key)
     private String id;
     
+    // Tên đăng nhập
     private String username;
+    // Mật khẩu (đã được hash)
     private String password;
+    // Email của người dùng
     private String email;
     
-    private Object createdAt; // Can be Date or Long
+    // Ngày tạo tài khoản (có thể là Date hoặc Long từ Firebase)
+    private Object createdAt;
     
-    // Required empty constructor for Firebase Realtime Database
+    /**
+     * Constructor mặc định cho Firebase (cần thiết để deserialize)
+     */
     public FirebaseAccount() {}
     
+    /**
+     * Constructor tạo tài khoản mới với username và password
+     * @param username Tên đăng nhập
+     * @param password Mật khẩu
+     */
     public FirebaseAccount(String username, String password) {
         this.username = username;
         this.password = password;
         this.createdAt = new Date();
     }
     
+    /**
+     * Constructor tạo tài khoản mới với đầy đủ thông tin
+     * @param username Tên đăng nhập
+     * @param password Mật khẩu
+     * @param email Email
+     */
     public FirebaseAccount(String username, String password, String email) {
         this.username = username;
         this.password = password;
@@ -27,7 +52,8 @@ public class FirebaseAccount {
         this.createdAt = new Date();
     }
     
-    // Getters and Setters
+    // ===== GETTERS AND SETTERS =====
+    
     public String getId() {
         return id;
     }
@@ -60,6 +86,11 @@ public class FirebaseAccount {
         this.email = email;
     }
     
+    /**
+     * Lấy ngày tạo tài khoản
+     * Xử lý chuyển đổi từ Firebase format (có thể là Date hoặc Long) sang Java Date
+     * @return Ngày tạo tài khoản hoặc null nếu không có dữ liệu
+     */
     public Date getCreatedAt() {
         if (createdAt instanceof Date) {
             return (Date) createdAt;

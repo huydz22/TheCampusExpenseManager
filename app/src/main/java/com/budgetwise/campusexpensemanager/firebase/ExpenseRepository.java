@@ -11,21 +11,36 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Repository class quản lý tương tác với Firebase Database cho chi tiêu
+ * Chức năng: thêm, sửa, xóa, lấy danh sách chi tiêu từ Firebase
+ */
 public class ExpenseRepository {
+    // Reference đến node "expenses" trong Firebase Database
     private final DatabaseReference expensesRef;
 
+    /**
+     * Constructor khởi tạo kết nối đến Firebase Database
+     */
     public ExpenseRepository() {
         this.expensesRef = FirebaseDatabase.getInstance("https://campus-expense-manager-c16e3-default-rtdb.asia-southeast1.firebasedatabase.app")
                 .getReference("expenses");
     }
 
+    /**
+     * Thêm chi tiêu mới vào Firebase Database
+     * @param expense Chi tiêu cần thêm
+     * @return Task<Void> kết quả thêm chi tiêu
+     */
     public Task<Void> addExpense(Expense expense) {
+        // Tạo ID duy nhất cho chi tiêu mới
         String expenseId = expensesRef.push().getKey();
         expense.setId(expenseId);
         
         android.util.Log.d("ExpenseRepository", "Adding expense with ID: " + expenseId);
         android.util.Log.d("ExpenseRepository", "Expense data: " + expense.getDescription() + ", " + expense.getAmount() + ", " + expense.getCategory());
         
+        // Lưu chi tiêu vào Firebase với ID đã tạo
         return expensesRef.child(expenseId).setValue(expense)
                 .continueWith(task -> {
                     if (task.isSuccessful()) {
@@ -38,18 +53,35 @@ public class ExpenseRepository {
                 });
     }
 
+    /**
+     * Cập nhật chi tiêu trong Firebase Database
+     * @param expense Chi tiêu cần cập nhật
+     * @return Task<Void> kết quả cập nhật
+     */
     public Task<Void> updateExpense(Expense expense) {
         return expensesRef.child(expense.getId()).setValue(expense);
     }
 
+    /**
+     * Xóa chi tiêu khỏi Firebase Database
+     * @param expenseId ID chi tiêu cần xóa
+     * @return Task<Void> kết quả xóa
+     */
     public Task<Void> deleteExpense(String expenseId) {
         return expensesRef.child(expenseId).removeValue();
     }
 
+    /**
+     * Lấy danh sách chi tiêu của user theo accountId
+     * Logic: thử tìm theo userId trước, nếu không có thì tìm theo accountId
+     * @param accountId ID tài khoản
+     * @param callback Callback để trả về kết quả
+     */
     public void getExpensesByUser(String accountId, ExpenseCallback callback) {
         String username = getUsernameFromAccountId(accountId);
         
         if (username != null) {
+            // Tìm theo userId (username)
             expensesRef.orderByChild("userId").equalTo(username)
                     .addValueEventListener(new ValueEventListener() {
                         @Override
@@ -72,6 +104,7 @@ public class ExpenseRepository {
                         }
                     });
         } else {
+            // Tìm theo accountId
             expensesRef.orderByChild("accountId").equalTo(accountId)
                     .addValueEventListener(new ValueEventListener() {
                         @Override
@@ -95,6 +128,12 @@ public class ExpenseRepository {
         }
     }
     
+    /**
+     * Kiểm tra xem chi tiêu có phải là chi tiêu định kỳ không
+     * Chi tiêu định kỳ có mô tả bắt đầu bằng "[RECURRING]"
+     * @param expense Chi tiêu cần kiểm tra
+     * @return true nếu là chi tiêu định kỳ
+     */
     private boolean isRecurringExpense(Expense expense) {
         return expense.getDescription() != null && 
                expense.getDescription().startsWith("[RECURRING]");

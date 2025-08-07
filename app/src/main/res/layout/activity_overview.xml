@@ -39,102 +39,45 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Month/Year Selector -->
+                <!-- Welcome Card -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/monthly_overview_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp">
+                    app:cardElevation="4dp"
+                    app:cardBackgroundColor="@color/primary">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="20dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Select Month and Year"
-                            android:textSize="16sp"
+                            android:text="📊 Monthly Overview"
+                            android:textSize="24sp"
                             android:textStyle="bold"
-                            android:layout_marginBottom="12dp" />
+                            android:textColor="@android:color/white"
+                            android:layout_marginBottom="8dp" />
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:id="@+id/monthly_summary_text"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
-
-                            <!-- Month Spinner -->
-                            <Spinner
-                                android:id="@+id/month_spinner"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:layout_marginEnd="8dp"
-                                android:background="@drawable/edittext_background"
-                                android:padding="12dp" />
-
-                            <!-- Year Spinner -->
-                            <Spinner
-                                android:id="@+id/year_spinner"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:layout_marginStart="8dp"
-                                android:background="@drawable/edittext_background"
-                                android:padding="12dp" />
-
-                        </LinearLayout>
-
-                        <!-- Quick Navigation Buttons -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center"
-                            android:layout_marginTop="12dp">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/previous_month_button"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Previous"
-                                android:textSize="16sp"
-                                android:textStyle="bold"
-                                android:layout_marginEnd="8dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/current_month_button"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Current"
-                                android:textSize="16sp"
-                                android:textStyle="bold"
-                                android:layout_marginStart="8dp"
-                                android:layout_marginEnd="8dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/next_month_button"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Next"
-                                android:textSize="16sp"
-                                android:textStyle="bold"
-                                android:layout_marginStart="8dp" />
-
-                        </LinearLayout>
+                            android:text="Welcome to this month!"
+                            android:textSize="16sp"
+                            android:textColor="@android:color/white"
+                            android:alpha="0.9" />
 
                     </LinearLayout>
 
                 </androidx.cardview.widget.CardView>
 
-                <!-- Overall Spending Summary Card -->
+                <!-- Spending Summary Card -->
                 <androidx.cardview.widget.CardView
                     android:id="@+id/spending_summary_card"
                     android:layout_width="match_parent"
@@ -152,7 +95,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Overall Spending Summary"
+                            android:text="💰 Spending Summary"
                             android:textSize="18sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="16dp" />
@@ -196,74 +139,18 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Unbudgeted Spending"
+                                    android:text="Total Budget"
                                     android:textSize="12sp"
                                     android:textColor="@color/hintText" />
 
                                 <TextView
-                                    android:id="@+id/unbudgeted_spending_text"
+                                    android:id="@+id/total_budget_text"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="$0.00"
-                                    android:textSize="16sp"
+                                    android:textSize="20sp"
                                     android:textStyle="bold"
                                     android:textColor="@color/secondary" />
-
-                            </LinearLayout>
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginBottom="8dp">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Recurring Expenses"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/hintText" />
-
-                                <TextView
-                                    android:id="@+id/recurring_spending_text"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="$0.00"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/tertiary" />
-
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Non-Recurring"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/hintText" />
-
-                                <TextView
-                                    android:id="@+id/non_recurring_spending_text"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="$0.00"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/primary" />
 
                             </LinearLayout>
 
@@ -291,66 +178,10 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Budget Performance"
+                            android:text="📈 Budget Performance"
                             android:textSize="18sp"
                             android:textStyle="bold"
                             android:layout_marginBottom="16dp" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginBottom="8dp">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Budgeted Spending"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/hintText" />
-
-                                <TextView
-                                    android:id="@+id/budgeted_spending_text"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="$0.00"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/secondary" />
-
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Total Budget"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/hintText" />
-
-                                <TextView
-                                    android:id="@+id/total_budget_text"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="$0.00"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/secondary" />
-
-                            </LinearLayout>
-
-                        </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -398,7 +229,7 @@
                                     android:id="@+id/budget_utilization_text"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="0.0%"
+                                    android:text="0%"
                                     android:textSize="16sp"
                                     android:textStyle="bold" />
 
@@ -406,11 +237,38 @@
 
                         </LinearLayout>
 
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <!-- Quick Stats Card -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/quick_stats_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="📊 Quick Stats"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="16dp" />
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:layout_marginBottom="16dp">
+                            android:layout_marginBottom="8dp">
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -421,18 +279,18 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Recurring Budgeted"
+                                    android:text="Expenses Count"
                                     android:textSize="12sp"
                                     android:textColor="@color/hintText" />
 
                                 <TextView
-                                    android:id="@+id/budgeted_recurring_text"
+                                    android:id="@+id/expenses_count_text"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="$0.00"
-                                    android:textSize="16sp"
+                                    android:text="0"
+                                    android:textSize="20sp"
                                     android:textStyle="bold"
-                                    android:textColor="@color/tertiary" />
+                                    android:textColor="@color/primary" />
 
                             </LinearLayout>
 
@@ -445,16 +303,16 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Non-Recurring Budgeted"
+                                    android:text="Budgets Count"
                                     android:textSize="12sp"
                                     android:textColor="@color/hintText" />
 
                                 <TextView
-                                    android:id="@+id/budgeted_non_recurring_text"
+                                    android:id="@+id/budgets_count_text"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="$0.00"
-                                    android:textSize="16sp"
+                                    android:text="0"
+                                    android:textSize="20sp"
                                     android:textStyle="bold"
                                     android:textColor="@color/secondary" />
 
@@ -462,134 +320,17 @@
 
                         </LinearLayout>
 
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
-                            android:id="@+id/budget_progress_bar"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:progress="0"
-                            app:trackCornerRadius="8dp" />
-
                     </LinearLayout>
 
                 </androidx.cardview.widget.CardView>
 
-                <!-- Budget Warning Card -->
+                <!-- Quick Actions Card - Hidden -->
                 <androidx.cardview.widget.CardView
-                    android:id="@+id/budget_warning_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
                     android:visibility="gone"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="#FFF3E0">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:id="@+id/budget_warning_header"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:layout_marginBottom="12dp">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Budget Warnings"
-                                android:textSize="18sp"
-                                android:textStyle="bold"
-                                android:textColor="#E65100" />
-
-                            <LinearLayout
-                                android:id="@+id/budget_warning_indicators"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:gravity="center_vertical" />
-
-                            <ImageView
-                                android:id="@+id/budget_warning_expand_icon"
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_arrow_down"
-                                android:layout_marginStart="8dp"
-                                app:tint="#666666" />
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/budget_warnings_container"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-                <!-- Trends Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/trends_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
-                            android:layout_marginBottom="8dp">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Expense Trends"
-                                android:textSize="18sp"
-                                android:textStyle="bold" />
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_eye_open"
-                                android:contentDescription="Clickable indicator" />
-
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="View your spending patterns over time"
-                            android:textSize="14sp"
-                            android:textColor="@color/hintText" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-                <!-- Pie Chart Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/pie_chart_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardCornerRadius="12dp"
                     app:cardElevation="4dp">
 
                     <LinearLayout
@@ -601,116 +342,19 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Category Spending"
+                            android:text="🚀 Quick Actions"
                             android:textSize="18sp"
                             android:textStyle="bold"
-                            android:layout_marginBottom="16dp" />
-
-                        <!-- Pie Chart Container with Relative Layout for Tooltip Overlay -->
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="320dp">
-
-                            <com.github.mikephil.charting.charts.PieChart
-                                android:id="@+id/pie_chart"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:layout_centerInParent="true" />
-
-                            <!-- Custom Tooltip Overlay -->
-                            <androidx.cardview.widget.CardView
-                                android:id="@+id/tooltip_overlay"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_centerInParent="true"
-                                android:visibility="gone"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="8dp"
-                                app:cardBackgroundColor="#F5F5F5">
-
-                                <LinearLayout
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="vertical"
-                                    android:padding="12dp">
-
-                                    <TextView
-                                        android:id="@+id/tooltip_category_name"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="Category"
-                                        android:textSize="14sp"
-                                        android:textStyle="bold"
-                                        android:textColor="@color/textPrimary"
-                                        android:layout_marginBottom="4dp" />
-
-                                    <TextView
-                                        android:id="@+id/tooltip_amount"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="$0.00"
-                                        android:textSize="16sp"
-                                        android:textColor="@color/primary"
-                                        android:textStyle="bold" />
-
-                                </LinearLayout>
-
-                            </androidx.cardview.widget.CardView>
-
-                        </RelativeLayout>
-
-                        <!-- Custom Two-Column Legend -->
-                        <LinearLayout
-                            android:id="@+id/custom_legend_container"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginTop="16dp"
-                            android:visibility="gone" />
+                            android:layout_marginBottom="12dp" />
 
                         <TextView
-                            android:id="@+id/pie_chart_empty_text"
+                            android:id="@+id/quick_actions_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="No expenses to display"
+                            android:text="💡 Quick Actions:\n• Add your first expense\n• Set up a budget\n• Track your spending"
                             android:textSize="14sp"
                             android:textColor="@color/hintText"
-                            android:layout_gravity="center"
-                            android:layout_marginTop="16dp"
-                            android:visibility="gone" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-                <!-- Category Breakdown Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/category_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Category Breakdown"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:layout_marginBottom="16dp" />
-
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/category_recycler_view"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:nestedScrollingEnabled="false" />
+                            android:lineSpacingExtra="4dp" />
 
                     </LinearLayout>
 
@@ -724,7 +368,7 @@
             android:id="@+id/empty_state_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="No data available\nAdd some expenses to see your overview"
+            android:text="Welcome to Expense Manager!\n\nStart by adding your first expense or setting up a budget to see your spending overview."
             android:textAlignment="center"
             android:textSize="16sp"
             android:textColor="@color/hintText"

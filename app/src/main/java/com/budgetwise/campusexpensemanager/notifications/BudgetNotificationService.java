@@ -14,8 +14,6 @@ import com.budgetwise.campusexpensemanager.firebase.models.FirebaseBudget;
 import com.budgetwise.campusexpensemanager.firebase.repository.BudgetRepository;
 import com.budgetwise.campusexpensemanager.firebase.ExpenseRepository;
 import com.budgetwise.campusexpensemanager.firebase.models.FirebaseExpense;
-import com.budgetwise.campusexpensemanager.firebase.models.FirebaseRecurringExpense;
-import com.budgetwise.campusexpensemanager.firebase.repository.RecurringExpenseRepository;
 import com.budgetwise.campusexpensemanager.ui.BudgetActivity;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -36,14 +34,12 @@ public class BudgetNotificationService {
     private final NotificationManager notificationManager;
     private final BudgetRepository budgetRepository;
     private final ExpenseRepository expenseRepository;
-    private final RecurringExpenseRepository recurringExpenseRepository;
     
     public BudgetNotificationService(Context context) {
         this.context = context;
         this.notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         this.budgetRepository = new BudgetRepository();
         this.expenseRepository = new ExpenseRepository();
-        this.recurringExpenseRepository = new RecurringExpenseRepository();
         createNotificationChannel();
     }
     
@@ -102,38 +98,12 @@ public class BudgetNotificationService {
                         }
                     }
                     
-                    addRecurringExpensesToCalculation(accountId, category, month, year, totalSpent, budget);
+                    checkThresholdsAndNotify(budget, totalSpent, category);
                 }
                 
                 @Override
                 public void onCancelled(DatabaseError databaseError) {
-                }
-            });
-    }
-    
-    private void addRecurringExpensesToCalculation(String accountId, String category, int month, int year, 
-                                                 double currentTotal, FirebaseBudget budget) {
-        recurringExpenseRepository.getRecurringExpensesByAccount(accountId)
-            .addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(DataSnapshot dataSnapshot) {
-                    double recurringTotal = currentTotal;
-                    
-                    for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                        FirebaseRecurringExpense recurringExpense = snapshot.getValue(FirebaseRecurringExpense.class);
-                        if (recurringExpense != null && recurringExpense.getCategory().equals(category)) {
-                            if (shouldCreateExpenseInMonth(recurringExpense, month, year)) {
-                                recurringTotal += recurringExpense.getAmount();
-                            }
-                        }
-                    }
-                    
-                    checkThresholdsAndNotify(budget, recurringTotal, category);
-                }
-                
-                @Override
-                public void onCancelled(DatabaseError databaseError) {
-                    checkThresholdsAndNotify(budget, currentTotal, category);
+                    checkThresholdsAndNotify(budget, 0.0, category);
                 }
             });
     }
@@ -145,31 +115,6 @@ public class BudgetNotificationService {
         expenseCal.setTime(expense.getDate());
         
         return expenseCal.get(Calendar.MONTH) + 1 == month && expenseCal.get(Calendar.YEAR) == year;
-    }
-    
-    private boolean shouldCreateExpenseInMonth(FirebaseRecurringExpense recurringExpense, int month, int year) {
-        if (recurringExpense.getStartDate() == null || recurringExpense.getEndDate() == null) {
-            return false;
-        }
-        
-        Calendar startDate = Calendar.getInstance();
-        Calendar endDate = Calendar.getInstance();
-        startDate.setTime(recurringExpense.getStartDate());
-        endDate.setTime(recurringExpense.getEndDate());
-        
-        // Create target month start and end dates
-        Calendar targetMonthStart = Calendar.getInstance();
-        targetMonthStart.set(year, month - 1, 1, 0, 0, 0);
-        targetMonthStart.set(Calendar.MILLISECOND, 0);
-        
-        Calendar targetMonthEnd = Calendar.getInstance();
-        targetMonthEnd.set(year, month - 1, targetMonthStart.getActualMaximum(Calendar.DAY_OF_MONTH), 23, 59, 59);
-        targetMonthEnd.set(Calendar.MILLISECOND, 999);
-        
-        // Check if the recurring expense period overlaps with the target month
-        boolean shouldInclude = !startDate.after(targetMonthEnd) && !endDate.before(targetMonthStart);
-        
-        return shouldInclude;
     }
     
     private void checkThresholdsAndNotify(FirebaseBudget budget, double totalSpent, String category) {

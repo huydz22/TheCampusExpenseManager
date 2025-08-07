@@ -2,20 +2,42 @@ package com.budgetwise.campusexpensemanager.models;
 
 import java.util.Date;
 
+/**
+ * Model class đại diện cho một khoản chi tiêu
+ * Chứa thông tin: mô tả, số tiền, danh mục, ngày chi, tài khoản, user
+ */
 public class Expense {
+    // ID duy nhất của chi tiêu (Firebase key)
     private String id;
+    // Mô tả chi tiêu
     private String description;
+    // Số tiền chi tiêu
     private double amount;
+    // Danh mục chi tiêu (ăn uống, giải trí, vận chuyển...)
     private String category;
+    // Ngày chi tiêu
     private Date date;
+    // ID tài khoản sở hữu chi tiêu này
     private String accountId;
+    // ID user sở hữu chi tiêu này
     private String userId;
+    // Timestamp khi tạo chi tiêu
     private long timestamp;
 
-    // Default constructor for Firebase
+    /**
+     * Constructor mặc định cho Firebase (cần thiết để deserialize)
+     */
     public Expense() {
     }
 
+    /**
+     * Constructor tạo chi tiêu mới
+     * @param description Mô tả chi tiêu
+     * @param amount Số tiền chi tiêu
+     * @param category Danh mục chi tiêu
+     * @param date Ngày chi tiêu
+     * @param accountId ID tài khoản
+     */
     public Expense(String description, double amount, String category, Date date, String accountId) {
         this.description = description;
         this.amount = amount;

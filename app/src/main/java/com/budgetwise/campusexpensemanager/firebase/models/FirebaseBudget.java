@@ -1,16 +1,39 @@
 package com.budgetwise.campusexpensemanager.firebase.models;
 
+/**
+ * FirebaseBudget - Model class cho dữ liệu ngân sách từ Firebase Database
+ * Chức năng chính:
+ * - Lưu trữ thông tin ngân sách theo danh mục và tháng/năm
+ * - Quản lý giới hạn chi tiêu cho từng danh mục
+ * - Tương thích với Firebase Realtime Database
+ */
 public class FirebaseBudget {
+    // ID duy nhất của ngân sách (Firebase key)
     private String id;
+    // ID tài khoản sở hữu ngân sách này
     private String accountId;
+    // Danh mục chi tiêu (ăn uống, giải trí, vận chuyển...)
     private String category;
+    // Giới hạn chi tiêu cho danh mục này
     private double limit;
+    // Tháng của ngân sách (1-12)
     private int month;
+    // Năm của ngân sách
     private int year;
     
-    // Required empty constructor for Firebase Realtime Database
+    /**
+     * Constructor mặc định cho Firebase (cần thiết để deserialize)
+     */
     public FirebaseBudget() {}
     
+    /**
+     * Constructor tạo ngân sách mới
+     * @param accountId ID tài khoản
+     * @param category Danh mục chi tiêu
+     * @param limit Giới hạn chi tiêu
+     * @param month Tháng (1-12)
+     * @param year Năm
+     */
     public FirebaseBudget(String accountId, String category, double limit, int month, int year) {
         this.accountId = accountId;
         this.category = category;
@@ -19,7 +42,8 @@ public class FirebaseBudget {
         this.year = year;
     }
     
-    // Getters and Setters
+    // ===== GETTERS AND SETTERS =====
+    
     public String getId() {
         return id;
     }

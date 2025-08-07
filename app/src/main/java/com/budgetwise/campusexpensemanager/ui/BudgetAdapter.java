@@ -13,29 +13,41 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.budgetwise.campusexpensemanager.R;
 import com.budgetwise.campusexpensemanager.firebase.models.FirebaseBudget;
-import com.budgetwise.campusexpensemanager.firebase.models.FirebaseRecurringExpense;
 import com.budgetwise.campusexpensemanager.firebase.ExpenseRepository;
-import com.budgetwise.campusexpensemanager.firebase.repository.RecurringExpenseRepository;
 import com.budgetwise.campusexpensemanager.utils.CategoryColorUtil;
 import com.budgetwise.campusexpensemanager.utils.CategoryIconUtil;
-import com.budgetwise.campusexpensemanager.notifications.RecurringExpenseProcessor;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.Calendar;
 import java.util.List;
+import com.budgetwise.campusexpensemanager.models.Expense;
 
+/**
+ * BudgetAdapter - Adapter cho RecyclerView hiển thị danh sách ngân sách
+ * Chức năng chính:
+ * - Hiển thị thông tin ngân sách theo từng danh mục
+ * - Tính toán và hiển thị số tiền đã chi tiêu
+ * - Hiển thị thanh tiến độ chi tiêu
+ * - Màu sắc cảnh báo khi vượt ngân sách
+ */
 public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetViewHolder> {
 
+    // Danh sách ngân sách cần hiển thị
     private List<FirebaseBudget> budgets;
+    // Context của activity
     private Context context;
+    // Repository để lấy dữ liệu chi tiêu từ Firebase
     private ExpenseRepository expenseRepository;
-    private RecurringExpenseRepository recurringExpenseRepository;
 
+    /**
+     * Constructor khởi tạo adapter
+     * @param context Context của activity
+     * @param budgets Danh sách ngân sách cần hiển thị
+     */
     public BudgetAdapter(Context context, List<FirebaseBudget> budgets) {
         this.context = context;
         this.budgets = budgets;
         this.expenseRepository = new ExpenseRepository();
-        this.recurringExpenseRepository = new RecurringExpenseRepository();
     }
 
     @NonNull
@@ -56,21 +68,40 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         return budgets.size();
     }
 
+    /**
+     * Cập nhật danh sách ngân sách mới và refresh giao diện
+     * @param newBudgets Danh sách ngân sách mới
+     */
     public void updateBudgets(List<FirebaseBudget> newBudgets) {
         this.budgets = newBudgets;
         notifyDataSetChanged();
     }
 
+    /**
+     * ViewHolder chứa các view hiển thị thông tin ngân sách
+     * Bao gồm: tên danh mục, số tiền ngân sách, số tiền đã chi, số tiền còn lại, thanh tiến độ
+     */
     class BudgetViewHolder extends RecyclerView.ViewHolder {
+        // TextView hiển thị tên danh mục chi tiêu
         private TextView categoryTextView;
+        // TextView hiển thị số tiền ngân sách
         private TextView budgetAmountTextView;
+        // TextView hiển thị số tiền đã chi tiêu
         private TextView spentAmountTextView;
+        // TextView hiển thị số tiền còn lại
         private TextView remainingAmountTextView;
+        // Thanh tiến độ hiển thị % chi tiêu
         private LinearProgressIndicator progressIndicator;
+        // Icon của danh mục chi tiêu
         private android.widget.ImageView categoryIconView;
 
+        /**
+         * Constructor khởi tạo ViewHolder và bind các view
+         * @param itemView View chứa layout của item
+         */
         public BudgetViewHolder(@NonNull View itemView) {
             super(itemView);
+            // Bind các view từ layout
             categoryTextView = itemView.findViewById(R.id.budget_category);
             budgetAmountTextView = itemView.findViewById(R.id.budget_amount);
             spentAmountTextView = itemView.findViewById(R.id.spent_amount);
@@ -78,7 +109,8 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
             progressIndicator = itemView.findViewById(R.id.budget_progress);
             categoryIconView = itemView.findViewById(R.id.budget_category_icon);
 
-            // Set click listener for the entire card
+            // Thiết lập click listener cho toàn bộ card
+            // Khi click vào card sẽ mở màn hình chỉnh sửa ngân sách
             itemView.setOnClickListener(v -> {
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
@@ -90,170 +122,120 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
             });
         }
 
+        /**
+         * Bind dữ liệu ngân sách vào các view
+         * @param budget Đối tượng ngân sách cần hiển thị
+         */
         public void bind(FirebaseBudget budget) {
-            // Set category with color and icon
+            // Thiết lập tên danh mục với màu sắc và icon
             categoryTextView.setText(budget.getCategory());
             int categoryColor = CategoryColorUtil.getCategoryColor(context, budget.getCategory());
             int categoryIcon = CategoryIconUtil.getCategoryIcon(context, budget.getCategory());
             
-            // Set background color for the container
+            // Thiết lập màu nền cho container danh mục
             android.view.View categoryContainer = itemView.findViewById(R.id.budget_category_container);
-            categoryContainer.setBackgroundColor(categoryColor);
+            if (categoryContainer != null) {
+                categoryContainer.setBackgroundColor(categoryColor);
+            }
             
-            // Set category icon
-            categoryIconView.setImageResource(categoryIcon);
-            categoryIconView.setColorFilter(android.graphics.Color.WHITE);
-
-            // Set budget amount
+            // Thiết lập icon cho danh mục
+            if (categoryIconView != null) {
+                categoryIconView.setImageResource(categoryIcon);
+            }
+            
+            // Thiết lập số tiền ngân sách
             budgetAmountTextView.setText(String.format("$%.2f", budget.getLimit()));
-
-            // Calculate spent amount from actual expenses
+            
+            // Tính toán và hiển thị số tiền đã chi tiêu
             calculateSpentAmount(budget, categoryColor);
         }
-        
+
+        /**
+         * Tính toán số tiền đã chi tiêu cho ngân sách này
+         * Lấy tất cả chi tiêu từ Firebase và lọc theo danh mục và tháng
+         * @param budget Ngân sách cần tính toán
+         * @param categoryColor Màu sắc danh mục để hiển thị
+         */
         private void calculateSpentAmount(FirebaseBudget budget, int categoryColor) {
-            expenseRepository.getExpensesByCategoryAndMonth(
-                budget.getAccountId(), 
-                budget.getCategory(), 
-                budget.getMonth(), 
-                budget.getYear()
-            ).addValueEventListener(new com.google.firebase.database.ValueEventListener() {
+            expenseRepository.getExpensesByUser(budget.getAccountId(), new ExpenseRepository.ExpenseCallback() {
                 @Override
-                public void onDataChange(com.google.firebase.database.DataSnapshot dataSnapshot) {
-                    final double[] spentAmount = {0.0};
+                public void onSuccess(List<Expense> expenses) {
+                    double spentAmount = 0.0;
                     
-                    for (com.google.firebase.database.DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                        com.budgetwise.campusexpensemanager.firebase.models.FirebaseExpense expense = 
-                            snapshot.getValue(com.budgetwise.campusexpensemanager.firebase.models.FirebaseExpense.class);
-                        if (expense != null && 
-                            expense.getCategory().equals(budget.getCategory()) &&
+                    // Lọc chi tiêu theo danh mục và tháng của ngân sách
+                    for (Expense expense : expenses) {
+                        if (expense.getCategory().equals(budget.getCategory()) && 
                             isExpenseInMonth(expense, budget.getMonth(), budget.getYear())) {
-                            spentAmount[0] += expense.getAmount();
+                            spentAmount += expense.getAmount();
                         }
                     }
                     
-                    addRecurringExpensesToSpentAmount(budget, spentAmount, categoryColor);
+                    updateSpentAmountDisplay(spentAmount, budget.getLimit(), categoryColor);
                 }
                 
                 @Override
-                public void onCancelled(com.google.firebase.database.DatabaseError databaseError) {
+                public void onError(Exception e) {
+                    // Nếu lỗi thì hiển thị 0
+                    updateSpentAmountDisplay(0.0, budget.getLimit(), categoryColor);
                 }
             });
         }
         
-        private void addRecurringExpensesToSpentAmount(FirebaseBudget budget, final double[] spentAmount, int categoryColor) {
-            recurringExpenseRepository.getRecurringExpensesByAccount(budget.getAccountId())
-                .addValueEventListener(new com.google.firebase.database.ValueEventListener() {
-                    @Override
-                    public void onDataChange(com.google.firebase.database.DataSnapshot dataSnapshot) {
-                        final double[] recurringAmount = {0.0};
-                        
-                        for (com.google.firebase.database.DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                            FirebaseRecurringExpense recurringExpense = snapshot.getValue(FirebaseRecurringExpense.class);
-                            
-                            if (recurringExpense != null && 
-                                recurringExpense.getCategory().equals(budget.getCategory())) {
-                                // Check if this recurring expense should create an expense in the target month
-                                if (shouldCreateExpenseInMonth(recurringExpense, budget.getMonth(), budget.getYear())) {
-                                    recurringAmount[0] += recurringExpense.getAmount();
-                                }
-                            }
-                        }
-                        
-                        // Add recurring amount to total spent
-                        spentAmount[0] += recurringAmount[0];
-                        
-                        final double remainingAmount = budget.getLimit() - spentAmount[0];
-                        final int progress = (int) ((spentAmount[0] / budget.getLimit()) * 100);
-                        
-                        // Update UI on main thread
-                        ((android.app.Activity) context).runOnUiThread(() -> {
-                            String spentText = String.format("Spent: $%.2f", spentAmount[0]);
-                            if (recurringAmount[0] > 0) {
-                                spentText += String.format(" (%.0f recurring)", recurringAmount[0]);
-                            }
-                            spentAmountTextView.setText(spentText);
-                            remainingAmountTextView.setText(String.format("Remaining: $%.2f", remainingAmount));
-                            
-                            // Set progress
-                            progressIndicator.setProgress(progress);
-                            
-                            // Set progress color based on usage
-                            if (progress > 90) {
-                                progressIndicator.setIndicatorColor(context.getResources().getColor(android.R.color.holo_red_dark));
-                            } else if (progress > 75) {
-                                progressIndicator.setIndicatorColor(context.getResources().getColor(android.R.color.holo_orange_dark));
-                            } else {
-                                progressIndicator.setIndicatorColor(categoryColor);
-                            }
-                            
-                            // Apply visual indicators to the card based on progress
-                            applyCardVisualIndicators(progress);
-                        });
-                    }
-                    
-                                    @Override
-                public void onCancelled(com.google.firebase.database.DatabaseError databaseError) {
-                    // Error loading recurring expenses
-                }
-                });
-        }
-        
-        private boolean shouldCreateExpenseInMonth(FirebaseRecurringExpense recurringExpense, int month, int year) {
-            if (recurringExpense.getStartDate() == null || recurringExpense.getEndDate() == null) {
-                return false;
-            }
-            
-            Calendar startDate = Calendar.getInstance();
-            Calendar endDate = Calendar.getInstance();
-            
-            startDate.setTime(recurringExpense.getStartDate());
-            endDate.setTime(recurringExpense.getEndDate());
-            
-            // Simple logic: if the recurring expense is active in the target month, include it
-            // Check if the start date is before or in the target month, and end date is after or in the target month
-            Calendar targetMonthStart = Calendar.getInstance();
-            targetMonthStart.set(year, month - 1, 1, 0, 0, 0); // First day of target month
-            
-            Calendar targetMonthEnd = Calendar.getInstance();
-            targetMonthEnd.set(year, month - 1, targetMonthStart.getActualMaximum(Calendar.DAY_OF_MONTH), 23, 59, 59); // Last day of target month
-            
-            boolean shouldInclude = !startDate.after(targetMonthEnd) && !endDate.before(targetMonthStart);
-            
-            return shouldInclude;
-        }
-        
-        private boolean isExpenseInMonth(com.budgetwise.campusexpensemanager.firebase.models.FirebaseExpense expense, int month, int year) {
+        /**
+         * Kiểm tra xem chi tiêu có thuộc tháng/năm được chỉ định không
+         * @param expense Chi tiêu cần kiểm tra
+         * @param month Tháng cần kiểm tra
+         * @param year Năm cần kiểm tra
+         * @return true nếu chi tiêu thuộc tháng/năm đó
+         */
+        private boolean isExpenseInMonth(Expense expense, int month, int year) {
             if (expense.getDate() == null) return false;
             
-            java.util.Calendar expenseCal = java.util.Calendar.getInstance();
+            Calendar expenseCal = Calendar.getInstance();
             expenseCal.setTime(expense.getDate());
             
-            return expenseCal.get(java.util.Calendar.MONTH) + 1 == month && 
-                   expenseCal.get(java.util.Calendar.YEAR) == year;
+            // Calendar.MONTH bắt đầu từ 0, nên cần +1 để so sánh
+            return expenseCal.get(Calendar.MONTH) + 1 == month && expenseCal.get(Calendar.YEAR) == year;
         }
 
-        private void applyCardVisualIndicators(int progress) {
-            // Get the MaterialCardView (the main card container)
-            com.google.android.material.card.MaterialCardView cardView = (com.google.android.material.card.MaterialCardView) itemView;
+        /**
+         * Cập nhật hiển thị số tiền đã chi và còn lại
+         * @param spentAmount Số tiền đã chi tiêu
+         * @param budgetLimit Giới hạn ngân sách
+         * @param categoryColor Màu sắc danh mục
+         */
+        private void updateSpentAmountDisplay(double spentAmount, double budgetLimit, int categoryColor) {
+            double remainingAmount = budgetLimit - spentAmount;
+            double progressPercentage = budgetLimit > 0 ? (spentAmount / budgetLimit) * 100 : 0;
             
-            if (progress > 100) {
-                // Over 100% - Red border and shadow only
-                cardView.setStrokeColor(context.getResources().getColor(android.R.color.holo_red_dark));
-                cardView.setStrokeWidth(5);
-                cardView.setCardElevation(8);
-                cardView.setCardBackgroundColor(context.getResources().getColor(R.color.backgroundWhite));
-            } else if (progress >= 80) {
-                // 80-100% - Yellow border and shadow
-                cardView.setStrokeColor(context.getResources().getColor(android.R.color.holo_orange_light));
-                cardView.setStrokeWidth(4);
-                cardView.setCardElevation(6);
-                cardView.setCardBackgroundColor(context.getResources().getColor(R.color.backgroundWhite));
+            // Cập nhật UI trên main thread để tránh crash
+            ((android.app.Activity) context).runOnUiThread(() -> {
+                spentAmountTextView.setText(String.format("$%.2f", spentAmount));
+                remainingAmountTextView.setText(String.format("$%.2f", remainingAmount));
+                
+                // Thiết lập thanh tiến độ (tối đa 100%)
+                progressIndicator.setProgress((int) Math.min(progressPercentage, 100));
+                
+                // Áp dụng màu sắc cảnh báo dựa trên % chi tiêu
+                applyCardVisualIndicators((int) progressPercentage);
+            });
+        }
+
+        /**
+         * Áp dụng màu sắc cảnh báo cho thanh tiến độ dựa trên % chi tiêu
+         * @param progress Phần trăm chi tiêu (0-100)
+         */
+        private void applyCardVisualIndicators(int progress) {
+            // Áp dụng màu sắc cảnh báo dựa trên mức độ sử dụng ngân sách
+            if (progress >= 90) {
+                // Vượt ngân sách - màu đỏ cảnh báo
+                progressIndicator.setIndicatorColor(context.getResources().getColor(android.R.color.holo_red_dark));
+            } else if (progress >= 75) {
+                // Cảnh báo - màu cam
+                progressIndicator.setIndicatorColor(context.getResources().getColor(android.R.color.holo_orange_dark));
             } else {
-                // 0-80% - No special styling
-                cardView.setStrokeWidth(0);
-                cardView.setCardElevation(2);
-                cardView.setCardBackgroundColor(context.getResources().getColor(R.color.backgroundWhite));
+                // Tốt - màu xanh
+                progressIndicator.setIndicatorColor(context.getResources().getColor(android.R.color.holo_green_dark));
             }
         }
     }
