@@ -19,6 +19,7 @@ public class RegisterActivity extends AppCompatActivity {
     EditText usernameInput, emailInput, passwordInput, confirmPasswordInput;
     Button registerButton;
     private FirebaseManager firebaseManager;
+    private DynamicGradientView dynamicGradientView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,6 +31,7 @@ public class RegisterActivity extends AppCompatActivity {
         passwordInput = findViewById(R.id.input_password);
         confirmPasswordInput = findViewById(R.id.input_confirm_password);
         registerButton = findViewById(R.id.button_register);
+        dynamicGradientView = findViewById(R.id.dynamic_gradient_background);
         
         // Initialize Firebase manager
         firebaseManager = FirebaseManager.getInstance();
@@ -42,6 +44,11 @@ public class RegisterActivity extends AppCompatActivity {
             .addOnFailureListener(e -> {
                 android.util.Log.e("RegisterActivity", "Firebase auth failed: " + e.getMessage());
             });
+        
+        // Start the dynamic gradient animation
+        if (dynamicGradientView != null) {
+            dynamicGradientView.startAnimation();
+        }
         
 
         

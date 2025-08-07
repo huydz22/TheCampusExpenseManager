@@ -36,6 +36,7 @@ public class AddEditExpenseActivity extends AppCompatActivity {
     private MaterialButton saveButton;
     private MaterialButton deleteButton;
     private Toolbar toolbar;
+    private DynamicGradientView dynamicGradientView;
 
     private ExpenseRepository expenseRepository;
     private SessionManager sessionManager;
@@ -87,6 +88,12 @@ public class AddEditExpenseActivity extends AppCompatActivity {
         saveButton = findViewById(R.id.save_button);
         deleteButton = findViewById(R.id.delete_button);
         toolbar = findViewById(R.id.toolbar);
+
+        // Initialize dynamic gradient background
+        dynamicGradientView = findViewById(R.id.dynamic_gradient_background);
+        if (dynamicGradientView != null) {
+            dynamicGradientView.startAnimation();
+        }
 
         selectedDate = Calendar.getInstance();
         dateFormat = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());

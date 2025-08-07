@@ -52,6 +52,7 @@ public class BudgetActivity extends BaseActivity {
     private List<FirebaseBudget> budgets;
     private List<FirebaseBudget> allBudgets = new ArrayList<>();
     private List<FirebaseBudget> filteredBudgets = new ArrayList<>();
+    private DynamicGradientView dynamicGradientView;
 
     // Filter components
     private Spinner monthFilterSpinner;
@@ -96,6 +97,12 @@ public class BudgetActivity extends BaseActivity {
         addBudgetFab = findViewById(R.id.add_budget_fab);
         monthSpinner = findViewById(R.id.month_spinner);
         yearSpinner = findViewById(R.id.year_spinner);
+        
+        // Initialize dynamic gradient background
+        dynamicGradientView = findViewById(R.id.dynamic_gradient_background);
+        if (dynamicGradientView != null) {
+            dynamicGradientView.startAnimation();
+        }
         
         // Initialize filter components
         monthFilterSpinner = findViewById(R.id.month_filter_spinner);

@@ -35,6 +35,7 @@ public class AddEditBudgetActivity extends AppCompatActivity {
     private MaterialButton saveButton;
     private MaterialButton deleteButton;
     private Toolbar toolbar;
+    private DynamicGradientView dynamicGradientView;
 
     private BudgetRepository budgetRepository;
     private SessionManager sessionManager;
@@ -78,6 +79,12 @@ public class AddEditBudgetActivity extends AppCompatActivity {
         saveButton = findViewById(R.id.save_button);
         deleteButton = findViewById(R.id.delete_button);
         toolbar = findViewById(R.id.toolbar);
+        
+        // Initialize dynamic gradient background
+        dynamicGradientView = findViewById(R.id.dynamic_gradient_background);
+        if (dynamicGradientView != null) {
+            dynamicGradientView.startAnimation();
+        }
     }
 
     private void setupToolbar() {

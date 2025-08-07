@@ -39,6 +39,7 @@ public class ExpenseActivity extends BaseActivity {
     private SessionManager sessionManager;
     private List<Expense> allExpenses = new ArrayList<>();
     private List<Expense> filteredExpenses = new ArrayList<>();
+    private DynamicGradientView dynamicGradientView;
 
     // Filter components
     private Spinner categoryFilterSpinner;
@@ -84,6 +85,12 @@ public class ExpenseActivity extends BaseActivity {
         expenseRecyclerView = findViewById(R.id.expense_recycler_view);
         emptyStateText = findViewById(R.id.empty_state_text);
         addExpenseFab = findViewById(R.id.add_expense_fab);
+        
+        // Initialize dynamic gradient background
+        dynamicGradientView = findViewById(R.id.dynamic_gradient_background);
+        if (dynamicGradientView != null) {
+            dynamicGradientView.startAnimation();
+        }
         
         // Initialize filter components
         categoryFilterSpinner = findViewById(R.id.category_filter_spinner);

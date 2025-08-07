@@ -66,6 +66,8 @@ public class OverviewActivity extends BaseActivity {
     private CardView quickStatsCard;
     // TextView hiển thị khi không có dữ liệu
     private TextView emptyStateText;
+    // Dynamic gradient background
+    private DynamicGradientView dynamicGradientView;
 
     // ===== DATA MANAGERS =====
     // Repository quản lý ngân sách
@@ -146,6 +148,12 @@ public class OverviewActivity extends BaseActivity {
         initializeTextViews();
         initializeCards();
         setupMonthlyOverviewClickListener();
+        
+        // Initialize dynamic gradient background
+        dynamicGradientView = findViewById(R.id.dynamic_gradient_background);
+        if (dynamicGradientView != null) {
+            dynamicGradientView.startAnimation();
+        }
     }
 
     /**
@@ -264,8 +272,8 @@ public class OverviewActivity extends BaseActivity {
      * Show loading state
      */
     private void showLoadingState() {
-        UIUtils.setTextViewText(emptyStateText, "Loading overview...");
-        UIUtils.showView(emptyStateText);
+        // Don't show loading text - just hide the empty state
+        UIUtils.hideView(emptyStateText);
     }
 
     /**

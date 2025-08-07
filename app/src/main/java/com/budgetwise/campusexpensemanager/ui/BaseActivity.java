@@ -167,6 +167,12 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
         
         try {
+            // Initialize dynamic gradient background
+            DynamicGradientView drawerGradientView = drawerContent.findViewById(R.id.drawer_gradient_background);
+            if (drawerGradientView != null) {
+                drawerGradientView.startAnimation();
+            }
+            
             setupDrawerHeader(drawerContent);
             setupDrawerButtons(drawerContent);
         } catch (Exception e) {

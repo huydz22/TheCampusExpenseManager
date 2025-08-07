@@ -21,6 +21,7 @@ public class LoginActivity extends AppCompatActivity {
     Button loginButton;
     TextView goToRegister;
     private FirebaseManager firebaseManager;
+    private DynamicGradientView dynamicGradientView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,12 +32,18 @@ public class LoginActivity extends AppCompatActivity {
         passwordInput = findViewById(R.id.input_password);
         loginButton = findViewById(R.id.button_login);
         goToRegister = findViewById(R.id.text_register);
+        dynamicGradientView = findViewById(R.id.dynamic_gradient_background);
         
         // Initialize Firebase manager
         firebaseManager = FirebaseManager.getInstance();
         
         // Request notification permission for first-time users
         requestNotificationPermission();
+        
+        // Start the dynamic gradient animation
+        if (dynamicGradientView != null) {
+            dynamicGradientView.startAnimation();
+        }
         
         // Enable anonymous authentication
         com.google.firebase.auth.FirebaseAuth.getInstance().signInAnonymously()

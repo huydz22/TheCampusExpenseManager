@@ -8,8 +8,13 @@
     <!-- Main Content -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/background">
+        android:layout_height="match_parent">
+
+        <!-- Dynamic Gradient Background -->
+        <com.budgetwise.campusexpensemanager.ui.DynamicGradientView
+            android:id="@+id/dynamic_gradient_background"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/appbar"
@@ -84,8 +89,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:labelVisibilityMode="labeled"
-            app:itemIconTint="@color/nav_item_color"
-            app:itemTextColor="@color/nav_item_color"
+            app:itemIconTint="@color/bottom_nav_item_color"
+            app:itemTextColor="@color/bottom_nav_item_color"
             app:menu="@menu/bottom_nav_menu" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -95,6 +100,8 @@
             android:layout_margin="16dp"
             android:src="@drawable/add"
             app:fabSize="normal"
+            app:backgroundTint="@color/primary"
+            app:tint="@color/onPrimary"
             app:layout_constraintBottom_toTopOf="@id/bottom_nav"
             app:layout_constraintEnd_toEndOf="parent" />
 
