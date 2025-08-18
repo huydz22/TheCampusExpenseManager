@@ -601,7 +601,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             }
             
             if (!ValidationUtils.isValidPassword(newPassword)) {
-                UIUtils.showErrorToast(this, AppConstants.ERROR_INVALID_PASSWORD);
+                UIUtils.showErrorToast(this, "Mật khẩu mới phải có ít nhất 8 ký tự, 1 chữ viết hoa và 1 ký hiệu đặc biệt");
                 return;
             }
             
@@ -627,87 +627,38 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     /**
-     * Verify current password and then update to new password
+     * Verify current password and then update to new password using LocalAuthManager
      */
     private void verifyCurrentPasswordAndUpdate(String currentPassword, String newPassword, 
                                               AlertDialog dialog, MaterialButton btnSave) {
-        String accountId = sessionManager.getAccountId();
-        if (accountId == null) {
-            UIUtils.showErrorToast(this, "Account not found");
-            UIUtils.setButtonEnabled(btnSave, true);
-            UIUtils.setButtonText(btnSave, "Update Password");
-            return;
-        }
-        
-        // Use the correct Firebase URL from LoginActivity
-        com.google.firebase.database.FirebaseDatabase database = 
-            com.google.firebase.database.FirebaseDatabase.getInstance("https://campus-expense-manager-c16e3-default-rtdb.asia-southeast1.firebasedatabase.app");
-        
-        // First, verify the current password
-        database.getReference("accounts").child(accountId).child("password").get()
-            .addOnSuccessListener(dataSnapshot -> {
-                if (dataSnapshot.exists()) {
-                    String storedPassword = dataSnapshot.getValue(String.class);
-                    if (storedPassword != null && PasswordHasher.verifyPassword(currentPassword, storedPassword)) {
-                        // Current password is correct, proceed with update
-                        performPasswordUpdate(newPassword, dialog, btnSave);
-                    } else {
-                        // Current password is incorrect
-                        UIUtils.showErrorToast(BaseActivity.this, "Current password is incorrect");
-                        UIUtils.setButtonEnabled(btnSave, true);
-                        UIUtils.setButtonText(btnSave, "Update Password");
-                    }
-                } else {
-                    UIUtils.showErrorToast(BaseActivity.this, "Account not found");
-                    UIUtils.setButtonEnabled(btnSave, true);
-                    UIUtils.setButtonText(btnSave, "Update Password");
-                }
-            })
-            .addOnFailureListener(e -> {
-                android.util.Log.e("BaseActivity", "Error verifying current password: " + e.getMessage());
-                UIUtils.showErrorToast(BaseActivity.this, "Error verifying current password");
-                UIUtils.setButtonEnabled(btnSave, true);
-                UIUtils.setButtonText(btnSave, "Update Password");
-            });
-    }
-
-    /**
-     * Perform the actual password update
-     */
-    private void performPasswordUpdate(String newPassword, AlertDialog dialog, MaterialButton btnSave) {
         try {
-            String accountId = sessionManager.getAccountId();
-            if (accountId == null) {
-                UIUtils.showErrorToast(this, "Account not found");
+            // Sử dụng LocalAuthManager thay vì Firebase
+            com.budgetwise.campusexpensemanager.auth.LocalAuthManager localAuthManager = 
+                new com.budgetwise.campusexpensemanager.auth.LocalAuthManager(this);
+            
+            // Thực hiện đổi mật khẩu
+            com.budgetwise.campusexpensemanager.auth.LocalAuthManager.AuthResult result = 
+                localAuthManager.changePassword(currentPassword, newPassword);
+            
+            if (result.isSuccess()) {
+                // Đổi mật khẩu thành công
+                UIUtils.showSuccessToast(this, result.getMessage());
+                dialog.dismiss();
+            } else {
+                // Đổi mật khẩu thất bại
+                UIUtils.showErrorToast(this, result.getMessage());
                 UIUtils.setButtonEnabled(btnSave, true);
                 UIUtils.setButtonText(btnSave, "Update Password");
-                return;
             }
             
-            // Hash the new password
-            String hashedPassword = PasswordHasher.hashPassword(newPassword);
-            
-            // Update password in Firebase using the correct URL
-            com.google.firebase.database.FirebaseDatabase database = 
-                com.google.firebase.database.FirebaseDatabase.getInstance("https://campus-expense-manager-c16e3-default-rtdb.asia-southeast1.firebasedatabase.app");
-            
-            database.getReference("accounts").child(accountId).child("password").setValue(hashedPassword)
-                .addOnSuccessListener(aVoid -> {
-                    UIUtils.showSuccessToast(BaseActivity.this, "Password updated successfully");
-                    dialog.dismiss();
-                })
-                .addOnFailureListener(e -> {
-                    android.util.Log.e("BaseActivity", "Error updating password: " + e.getMessage());
-                    UIUtils.showErrorToast(BaseActivity.this, "Failed to update password: " + e.getMessage());
-                    UIUtils.setButtonEnabled(btnSave, true);
-                    UIUtils.setButtonText(btnSave, "Update Password");
-                });
         } catch (Exception e) {
-            android.util.Log.e("BaseActivity", "Error in performPasswordUpdate: " + e.getMessage());
+            android.util.Log.e("BaseActivity", "Error in verifyCurrentPasswordAndUpdate: " + e.getMessage());
             e.printStackTrace();
-            UIUtils.showErrorToast(BaseActivity.this, "Error updating password");
+            UIUtils.showErrorToast(this, "Error updating password");
             UIUtils.setButtonEnabled(btnSave, true);
             UIUtils.setButtonText(btnSave, "Update Password");
         }
     }
+
+    // Method performPasswordUpdate đã được thay thế bằng LocalAuthManager
 } 

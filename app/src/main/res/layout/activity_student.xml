@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<com.budgetwise.campusexpensemanager.ui.DynamicGradientView
+		android:id="@+id/dynamic_gradient_background"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent" />
+
+	<LinearLayout
+		android:orientation="vertical"
+		android:padding="32dp"
+		android:gravity="center"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:background="@android:color/transparent">
+
+		<TextView
+			android:id="@+id/text_title"
+			style="@style/RegisterTitleText"
+			android:text="Student Password Check" />
+
+		<EditText
+			android:id="@+id/input_password"
+			style="@style/LoginInput"
+			android:hint="Enter password"
+			android:inputType="textPassword"
+			android:layout_marginTop="16dp" />
+
+		<Button
+			android:id="@+id/button_check"
+			style="@style/LoginButton"
+			android:text="Check Strength"
+			android:layout_marginTop="24dp" />
+
+		<TextView
+			android:id="@+id/text_result"
+			style="@style/LoginLinkText"
+			android:text=""
+			android:layout_marginTop="12dp" />
+
+	</LinearLayout>
+
+</FrameLayout>
+
+

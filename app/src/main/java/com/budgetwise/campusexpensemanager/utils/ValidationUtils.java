@@ -32,8 +32,38 @@ public final class ValidationUtils {
         if (TextUtils.isEmpty(password)) {
             return false;
         }
-        return password.length() >= AppConstants.MIN_PASSWORD_LENGTH && 
-               password.length() <= AppConstants.MAX_PASSWORD_LENGTH;
+        
+        // Kiểm tra độ dài
+        if (password.length() < AppConstants.MIN_PASSWORD_LENGTH || 
+            password.length() > AppConstants.MAX_PASSWORD_LENGTH) {
+            return false;
+        }
+        
+        // Kiểm tra mật khẩu mạnh (có chữ hoa và ký hiệu đặc biệt)
+        boolean hasUpperCase = false;
+        boolean hasSpecialChar = false;
+        
+        for (char c : password.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                hasUpperCase = true;
+            }
+            if (isSpecialCharacter(c)) {
+                hasSpecialChar = true;
+            }
+        }
+        
+        return hasUpperCase && hasSpecialChar;
+    }
+    
+    /**
+     * Kiểm tra ký tự có phải là ký hiệu đặc biệt không
+     * @param c Ký tự cần kiểm tra
+     * @return true nếu là ký hiệu đặc biệt
+     */
+    private static boolean isSpecialCharacter(char c) {
+        // Các ký hiệu đặc biệt phổ biến
+        String specialChars = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+        return specialChars.indexOf(c) != -1;
     }
     
     /**

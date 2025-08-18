@@ -7,6 +7,8 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.budgetwise.campusexpensemanager.auth.LocalAuthManager;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.budgetwise.campusexpensemanager.R;
@@ -112,13 +114,19 @@ public class RegisterActivity extends AppCompatActivity {
         }
         
         // Check minimum length requirements
-        if (username.length() < 6) {
-            usernameInput.setError("Username must be at least 6 characters");
+        if (username.length() < 3) {
+            usernameInput.setError("Username must be at least 3 characters");
             return false;
         }
         
-        if (password.length() < 6) {
-            passwordInput.setError("Password must be at least 6 characters");
+        if (password.length() < 8) {
+            passwordInput.setError("Password must be at least 8 characters");
+            return false;
+        }
+        
+        // Kiểm tra mật khẩu mạnh
+        if (!isStrongPassword(password)) {
+            passwordInput.setError("Password must contain at least 1 uppercase letter and 1 special character");
             return false;
         }
         
@@ -137,106 +145,70 @@ public class RegisterActivity extends AppCompatActivity {
         return true;
     }
     
+    /**
+     * Kiểm tra mật khẩu có đủ mạnh không
+     * @param password Mật khẩu cần kiểm tra
+     * @return true nếu mật khẩu mạnh, false nếu yếu
+     */
+    private boolean isStrongPassword(String password) {
+        if (password == null || password.trim().isEmpty()) {
+            return false;
+        }
+        
+        boolean hasUpperCase = false;
+        boolean hasSpecialChar = false;
+        
+        for (char c : password.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                hasUpperCase = true;
+            }
+            if (isSpecialCharacter(c)) {
+                hasSpecialChar = true;
+            }
+        }
+        
+        return hasUpperCase && hasSpecialChar;
+    }
+    
+    /**
+     * Kiểm tra ký tự có phải là ký hiệu đặc biệt không
+     * @param c Ký tự cần kiểm tra
+     * @return true nếu là ký hiệu đặc biệt
+     */
+    private boolean isSpecialCharacter(char c) {
+        // Các ký hiệu đặc biệt phổ biến
+        String specialChars = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+        return specialChars.indexOf(c) != -1;
+    }
+    
     private void checkUsernameAndEmailAvailability(String username, String email, String password) {
-        // Add timeout handler
-        android.os.Handler timeoutHandler = new android.os.Handler();
-        Runnable timeoutRunnable = () -> {
+        // Use LocalAuthManager for SQLite registration
+        LocalAuthManager localAuthManager = new LocalAuthManager(this);
+        
+        // Attempt to register user
+        LocalAuthManager.AuthResult result = localAuthManager.registerUser(username, password, email);
+        
+        if (result.isSuccess()) {
+            // Registration successful
             registerButton.setEnabled(true);
             registerButton.setText("Register");
-            Toast.makeText(this, "Account creation timed out. Please check your internet connection.", Toast.LENGTH_LONG).show();
-        };
-        
-        // Set 10 second timeout
-        timeoutHandler.postDelayed(timeoutRunnable, 10000);
-        
-        // Use Singapore region for Firebase
-        com.google.firebase.database.FirebaseDatabase database = com.google.firebase.database.FirebaseDatabase.getInstance("https://campus-expense-manager-c16e3-default-rtdb.asia-southeast1.firebasedatabase.app");
-        
-        // Check both username and email availability
-        database.getReference("accounts").orderByChild("username").equalTo(username)
-            .addListenerForSingleValueEvent(new com.google.firebase.database.ValueEventListener() {
-                @Override
-                public void onDataChange(com.google.firebase.database.DataSnapshot usernameSnapshot) {
-                    if (usernameSnapshot.exists()) {
-                        // Username already exists
-                        timeoutHandler.removeCallbacks(timeoutRunnable);
-                        registerButton.setEnabled(true);
-                        registerButton.setText("Register");
-                        usernameInput.setError("Username already exists");
-                        Toast.makeText(RegisterActivity.this, "Username already exists. Please choose a different username.", Toast.LENGTH_SHORT).show();
-                    } else {
-                        // Username is unique, now check email
-                        checkEmailAvailability(email, username, password, timeoutHandler);
-                    }
-                }
-                
-                @Override
-                public void onCancelled(com.google.firebase.database.DatabaseError databaseError) {
-                    timeoutHandler.removeCallbacks(timeoutRunnable);
-                    registerButton.setEnabled(true);
-                    registerButton.setText("Register");
-                    Toast.makeText(RegisterActivity.this, "Error checking username: " + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
-                }
-            });
-    }
-    
-    private void checkEmailAvailability(String email, String username, String password, android.os.Handler timeoutHandler) {
-        com.google.firebase.database.FirebaseDatabase database = com.google.firebase.database.FirebaseDatabase.getInstance("https://campus-expense-manager-c16e3-default-rtdb.asia-southeast1.firebasedatabase.app");
-        
-        database.getReference("accounts").orderByChild("email").equalTo(email)
-            .addListenerForSingleValueEvent(new com.google.firebase.database.ValueEventListener() {
-                @Override
-                public void onDataChange(com.google.firebase.database.DataSnapshot emailSnapshot) {
-                    if (emailSnapshot.exists()) {
-                        // Email already exists
-                        registerButton.setEnabled(true);
-                        registerButton.setText("Register");
-                        emailInput.setError("Email already exists");
-                        Toast.makeText(RegisterActivity.this, "Email already exists. Please use a different email.", Toast.LENGTH_SHORT).show();
-                    } else {
-                        // Both username and email are unique, proceed to create account
-                        registerButton.setText("Creating Account...");
-                        createNewAccountWithUniqueKey(username, email, password, timeoutHandler);
-                    }
-                }
-                
-                @Override
-                public void onCancelled(com.google.firebase.database.DatabaseError databaseError) {
-                    registerButton.setEnabled(true);
-                    registerButton.setText("Register");
-                    Toast.makeText(RegisterActivity.this, "Error checking email: " + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
-                }
-            });
-    }
-    
-    private void createNewAccountWithUniqueKey(String username, String email, String password, android.os.Handler timeoutHandler) {
-        // Hash the password
-        String hashedPassword = PasswordHasher.hashPassword(password);
-        
-        // Create account data
-        java.util.Map<String, Object> accountData = new java.util.HashMap<>();
-        accountData.put("username", username);
-        accountData.put("email", email);
-        accountData.put("password", hashedPassword);
-        accountData.put("createdAt", System.currentTimeMillis());
-        
-        // Use Singapore region for Firebase
-        com.google.firebase.database.FirebaseDatabase database = com.google.firebase.database.FirebaseDatabase.getInstance("https://campus-expense-manager-c16e3-default-rtdb.asia-southeast1.firebasedatabase.app");
-        
-        // Create account in Firebase using push() to generate unique key
-        database.getReference("accounts").push().setValue(accountData)
-            .addOnSuccessListener(aVoid -> {
-                registerButton.setEnabled(true);
-                registerButton.setText("Register");
-                Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
-                startActivity(new Intent(this, LoginActivity.class));
-                finish();
-            })
-            .addOnFailureListener(e -> {
-                registerButton.setEnabled(true);
-                registerButton.setText("Register");
-                Toast.makeText(this, "Failed to create account: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-            });
+            Toast.makeText(this, result.getMessage(), Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+        } else {
+            // Registration failed
+            registerButton.setEnabled(true);
+            registerButton.setText("Register");
+            
+            // Show specific error messages
+            if (result.getMessage().contains("Username đã tồn tại")) {
+                usernameInput.setError("Username already exists");
+            } else if (result.getMessage().contains("Email đã được sử dụng")) {
+                emailInput.setError("Email already exists");
+            } else {
+                Toast.makeText(this, result.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
 }

@@ -126,7 +126,8 @@ public class OverviewActivity extends BaseActivity {
      */
     private void loadDataIfLoggedIn() {
         if (!sessionManager.isLoggedIn()) {
-            showErrorState();
+            // Không hiển thị lỗi, chỉ ẩn view
+            UIUtils.hideView(emptyStateText);
             UIUtils.showErrorToast(this, "Please log in to view overview");
         } else {
             loadMonthlySummary();
@@ -197,7 +198,8 @@ public class OverviewActivity extends BaseActivity {
         try {
             String accountId = sessionManager.getAccountId();
             if (accountId == null) {
-                showErrorState();
+                // Không hiển thị lỗi trên UI, chỉ ẩn view
+                UIUtils.hideView(emptyStateText);
                 UIUtils.showErrorToast(this, "Please log in to view overview");
                 return;
             }
@@ -214,7 +216,8 @@ public class OverviewActivity extends BaseActivity {
      * Handle load error
      */
     private void handleLoadError(Exception e) {
-        showErrorState();
+        // Không hiển thị lỗi trên UI, chỉ log và toast
+        UIUtils.hideView(emptyStateText);
         UIUtils.showErrorToast(this, "Error loading overview: " + e.getMessage());
     }
 
@@ -280,8 +283,8 @@ public class OverviewActivity extends BaseActivity {
      * Show error state
      */
     private void showErrorState() {
-        UIUtils.setTextViewText(emptyStateText, "Error loading overview.\nPlease try again.");
-        UIUtils.showView(emptyStateText);
+        // Không hiển thị gì cả - để trống
+        UIUtils.hideView(emptyStateText);
     }
 
     /**

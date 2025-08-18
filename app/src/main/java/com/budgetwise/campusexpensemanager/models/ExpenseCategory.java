@@ -29,6 +29,9 @@ public enum ExpenseCategory {
     // Khác
     OTHER("Other");
 
+
+
+
     // Tên hiển thị của danh mục
     private final String displayName;
 

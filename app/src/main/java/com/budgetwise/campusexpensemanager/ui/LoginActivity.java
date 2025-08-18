@@ -14,6 +14,7 @@ import com.budgetwise.campusexpensemanager.firebase.FirebaseManager;
 import com.budgetwise.campusexpensemanager.firebase.models.FirebaseAccount;
 import com.budgetwise.campusexpensemanager.utils.SessionManager;
 import com.budgetwise.campusexpensemanager.utils.PasswordHasher;
+import com.budgetwise.campusexpensemanager.auth.LocalAuthManager;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -76,68 +77,30 @@ public class LoginActivity extends AppCompatActivity {
             loginButton.setEnabled(false);
             loginButton.setText("Logging in...");
 
-            // Use Singapore region for Firebase
-            com.google.firebase.database.FirebaseDatabase database = com.google.firebase.database.FirebaseDatabase.getInstance("https://campus-expense-manager-c16e3-default-rtdb.asia-southeast1.firebasedatabase.app");
+            // Use LocalAuthManager for SQLite authentication
+            LocalAuthManager localAuthManager = new LocalAuthManager(this);
             
-            // Query for the specific username
-            database.getReference("accounts").orderByChild("username").equalTo(username)
-                .addListenerForSingleValueEvent(new com.google.firebase.database.ValueEventListener() {
-                    @Override
-                    public void onDataChange(com.google.firebase.database.DataSnapshot dataSnapshot) {
-                        
-                        if (dataSnapshot.exists()) {
-                            // Check if any account matches both username and password
-                            for (com.google.firebase.database.DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                                java.util.Map<String, Object> userData = (java.util.Map<String, Object>) snapshot.getValue();
-                                String storedPassword = (String) userData.get("password");
-                                if (userData != null && PasswordHasher.verifyPassword(password, storedPassword)) {
-                                    // Login successful
-                                    String accountId = snapshot.getKey(); // Use Firebase key as account ID
-                                    session.login(username, accountId);
-                                    
-                                    // Save email if it exists in the account data
-                                    if (userData.get("email") != null) {
-                                        String email = userData.get("email").toString();
-                                        if (!email.isEmpty()) {
-                                            session.saveUserEmail(email);
-                                        }
-                                    }
-
-                                    loginButton.setEnabled(true);
-                                    loginButton.setText("Login");
-                                    Toast.makeText(LoginActivity.this, "Login successful!", Toast.LENGTH_SHORT).show();
-                                    
-                                    // Schedule daily notifications after successful login
-                                    com.budgetwise.campusexpensemanager.notifications.DailyNotificationService dailyNotificationService = 
-                                        new com.budgetwise.campusexpensemanager.notifications.DailyNotificationService(LoginActivity.this);
-                                    dailyNotificationService.scheduleDailyNotifications();
-                                    
-                                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                                    intent.putExtra("accountId", accountId);
-                                    startActivity(intent);
-                                    finish();
-                                    return;
-                                }
-                            }
-                            // Password doesn't match
-                            loginButton.setEnabled(true);
-                            loginButton.setText("Login");
-                            Toast.makeText(LoginActivity.this, "Invalid credentials", Toast.LENGTH_SHORT).show();
-                        } else {
-                            // No matching user found
-                            loginButton.setEnabled(true);
-                            loginButton.setText("Login");
-                            Toast.makeText(LoginActivity.this, "Invalid credentials", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                    
-                    @Override
-                    public void onCancelled(com.google.firebase.database.DatabaseError databaseError) {
-                        loginButton.setEnabled(true);
-                        loginButton.setText("Login");
-                        Toast.makeText(LoginActivity.this, "Login failed: " + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                });
+            // Attempt local login
+            LocalAuthManager.AuthResult result = localAuthManager.loginUser(username, password);
+            
+            if (result.isSuccess()) {
+                // Login successful
+                Toast.makeText(LoginActivity.this, result.getMessage(), Toast.LENGTH_SHORT).show();
+                
+                // Schedule daily notifications after successful login
+                com.budgetwise.campusexpensemanager.notifications.DailyNotificationService dailyNotificationService = 
+                    new com.budgetwise.campusexpensemanager.notifications.DailyNotificationService(LoginActivity.this);
+                dailyNotificationService.scheduleDailyNotifications();
+                
+                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                startActivity(intent);
+                finish();
+            } else {
+                // Login failed
+                loginButton.setEnabled(true);
+                loginButton.setText("Login");
+                Toast.makeText(LoginActivity.this, result.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         });
 
         goToRegister.setOnClickListener(v -> {

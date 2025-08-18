@@ -51,6 +51,9 @@
         <activity
             android:name=".ui.OverviewActivity"
             android:theme="@style/Theme.CampusExpenseManager" />
+        <activity
+            android:name=".ui.StudentActivity"
+            android:theme="@style/Theme.CampusExpenseManager" />
 
         <receiver
             android:name=".notifications.DailyNotificationService$MorningNotificationReceiver"
